@@ -1,10 +1,11 @@
 using UnityEngine;
 
+[RequireComponent(typeof(Health))]
 public class TrainingDummy : MonoBehaviour
 {
-    public Color hitColor = Color.red;
-    public float flashTime = 0.1f;
-    public float reviveDelay = 2f;
+    [SerializeField] private Color hitColor = Color.red;
+    [SerializeField] private float flashTime = 0.1f;
+    [SerializeField] private float resetDelay = 2f;
 
     private Health health;
     private Renderer rend;
@@ -17,40 +18,38 @@ public class TrainingDummy : MonoBehaviour
         normalColor = rend.material.color;
     }
 
-    // listen for Health's events while active
     void OnEnable()
     {
-        health.Damaged += OnDamaged;
+        health.Damaged += Flash;
         health.Died += OnDied;
     }
 
     void OnDisable()
     {
-        health.Damaged -= OnDamaged;
+        health.Damaged -= Flash;
         health.Died -= OnDied;
     }
 
-    void OnDamaged(int amount)
+    void Flash()
     {
-        Debug.Log(name + " took " + amount + " damage (" + health.CurrentHealth + " left)");
+        Debug.Log(name + " HP: " + health.CurrentHealth);
         rend.material.color = hitColor;
-        CancelInvoke(nameof(ResetColor));
-        Invoke(nameof(ResetColor), flashTime);
+        Invoke(nameof(EndFlash), flashTime);
     }
 
-    void ResetColor()
+    void EndFlash()
     {
         rend.material.color = normalColor;
     }
 
     void OnDied()
     {
-        Debug.Log(name + " was destroyed");
-        Invoke(nameof(Revive), reviveDelay);
+        Debug.Log(name + " destroyed");
+        Invoke(nameof(Revive), resetDelay);
     }
 
     void Revive()
     {
-        health.Revive();
+        health.ResetHealth();
     }
 }

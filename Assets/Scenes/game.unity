@@ -967,7 +967,12 @@ GameObject:
   - component: {fileID: 1954041693}
   - component: {fileID: 1954041692}
   - component: {fileID: 1954041697}
+<<<<<<< Updated upstream:Assets/Scenes/game.unity
   m_Layer: 6
+=======
+  - component: {fileID: 1954041698}
+  m_Layer: 0
+>>>>>>> Stashed changes:Assets/game.unity
   m_Name: Player
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -1003,13 +1008,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   walkSpeed: 4
   sprintSpeed: 6.5
-  airControl: 4
+  groundAcceleration: 60
+  groundDeceleration: 45
+  airAcceleration: 20
+  airDeceleration: 2
+  groundStick: 8
   jumpHeight: 1.4
   gravity: -25
   fallMultiplier: 1.8
   jumpCutMultiplier: 2.5
   coyoteTime: 0.12
   jumpBufferTime: 0.12
+  sprintJumpBoost: 1.5
 --- !u!114 &1954041694
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1099,12 +1109,18 @@ MonoBehaviour:
   range: 2.5
   hitRadius: 0.5
   attackCooldown: 0.4
+<<<<<<< Updated upstream:Assets/Scenes/game.unity
 --- !u!1 &1972026492
 GameObject:
+=======
+--- !u!114 &1954041698
+MonoBehaviour:
+>>>>>>> Stashed changes:Assets/game.unity
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+<<<<<<< Updated upstream:Assets/Scenes/game.unity
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1972026493}
@@ -1134,6 +1150,32 @@ Transform:
   - {fileID: 1996955592}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+=======
+  m_GameObject: {fileID: 1954041691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6aacdbf8fa52094b8e9e7f770c55c9a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraFeel
+  cameraTransform: {fileID: 0}
+  playerCamera: {fileID: 0}
+  baseFOV: 65
+  fovPerSpeed: 3
+  maxExtraFOV: 12
+  fovSmoothing: 8
+  strideLength: 1.6
+  bobUp: 0.05
+  bobSide: 0.03
+  bobFadeSpeed: 4
+  minLandImpact: 3
+  landStrength: 0.08
+  landStiffness: 120
+  landDamping: 14
+  landPitch: 15
+  jumpDip: 0.3
+  strafeTilt: 2
+  tiltSmoothing: 8
+>>>>>>> Stashed changes:Assets/game.unity
 --- !u!1 &1996955588
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,14 +1,16 @@
-using UnityEngine;
 using System;
+using UnityEngine;
 
 public class Health : MonoBehaviour
 {
-    public int maxHealth = 10;
+    [SerializeField] private int maxHealth = 10;
 
-    public int CurrentHealth {  get; private set; }
+    public int CurrentHealth { get; private set; }
+    public int MaxHealth => maxHealth;
     public bool IsDead => CurrentHealth <= 0;
 
-    public event Action<int> Damaged; // sends how much dmg was taken
+    // Other scripts subscribe to these to react (flash, sound, death...)
+    public event Action Damaged;
     public event Action Died;
 
     void Awake()
@@ -21,7 +23,7 @@ public class Health : MonoBehaviour
         if (IsDead) return;
 
         CurrentHealth = Mathf.Max(CurrentHealth - amount, 0);
-        Damaged?.Invoke(amount);
+        Damaged?.Invoke();
 
         if (IsDead) Died?.Invoke();
     }
@@ -32,7 +34,7 @@ public class Health : MonoBehaviour
         CurrentHealth = Mathf.Min(CurrentHealth + amount, maxHealth);
     }
 
-    public void Revive()
+    public void ResetHealth()
     {
         CurrentHealth = maxHealth;
     }

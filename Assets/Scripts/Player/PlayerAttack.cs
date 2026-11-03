@@ -1,54 +1,60 @@
 using UnityEngine;
-using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
 public class PlayerAttack : MonoBehaviour
 {
-    public Transform cameraTransform;
-    public int damage = 3;
-    public float range = 2.5f;
-    public float hitRadius = 0.5f;
-    public float attackCooldown = 0.4f;
+    [Header("Damage")]
+    [SerializeField] private int damage = 3;
 
+    [Header("Reach")]
+    [SerializeField] private float range = 1.5f;       // how far in front of the camera the hit lands
+    [SerializeField] private float hitRadius = 0.8f;   // how big the hit area is
+
+    [Header("Timing")]
+    [SerializeField] private float windUp = 0.1f;      // delay before the hit lands
+    [SerializeField] private float cooldown = 0.45f;   // time between swings
+
+    private Transform cameraTransform;
     private float nextAttackTime;
+
+    // True while a swing is happening (useful later for blocking and parrying)
+    public bool IsAttacking => Time.time < nextAttackTime;
 
     void Awake()
     {
-        if (cameraTransform == null)
-            cameraTransform = GetComponentInChildren<Camera>().transform;
+        cameraTransform = GetComponentInChildren<Camera>().transform;
     }
 
     public void OnAttack(InputValue value)
     {
-        Debug.Log("attack input: " + value.isPressed);
-        if (!value.isPressed || Time.time < nextAttackTime) return;
+        if (!value.isPressed || IsAttacking) return;
 
-        nextAttackTime = Time.time + attackCooldown;
-        Swing();
+        nextAttackTime = Time.time + cooldown;
+        Invoke(nameof(DealDamage), windUp);
     }
 
-    void Swing()
+    void DealDamage()
     {
-        // sweep a sphere forward from the camera and keep track of what it touches
-        RaycastHit[] hits = Physics.SphereCastAll(cameraTransform.position, hitRadius, cameraTransform.forward, range);
-        HashSet<Health> alreadyHit = new HashSet<Health>();
+        // Find every collider inside a sphere in front of the camera
+        Vector3 hitCenter = cameraTransform.position + cameraTransform.forward * range;
+        Collider[] hits = Physics.OverlapSphere(hitCenter, hitRadius);
 
-        foreach (RaycastHit hit in hits)
+        foreach (Collider hit in hits)
         {
-            Debug.Log("swing touched: " + hit.collider.name);
-            Health target = hit.collider.GetComponentInParent<Health>();
-            if (target == null || target.transform == transform) continue; // skip non-targets and yourself
+            Health target = hit.GetComponentInParent<Health>();
+            if (target == null || target.gameObject == gameObject) continue;   // skip non-targets and yourself
 
-            if (alreadyHit.Add(target)) // add returns false if its already in the set
-                target.TakeDamage(damage);
+            target.TakeDamage(damage);
         }
     }
 
-    // draws the attack reach in the scene view when the player is selected
+    // Shows the hit area in the Scene view when the player is selected
     void OnDrawGizmosSelected()
     {
-        if (cameraTransform == null) return;
+        Camera cam = GetComponentInChildren<Camera>();
+        if (cam == null) return;
+
         Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(cameraTransform.position + cameraTransform.forward * range, hitRadius);
+        Gizmos.DrawWireSphere(cam.transform.position + cam.transform.forward * range, hitRadius);
     }
 }

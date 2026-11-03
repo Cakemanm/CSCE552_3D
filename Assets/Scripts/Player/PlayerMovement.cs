@@ -5,34 +5,35 @@ using UnityEngine.InputSystem;
 public class PlayerMovement : MonoBehaviour
 {
     [Header("Speed")]
-    public float walkSpeed = 4f;
-    public float sprintSpeed = 6.5f;
-    public float airControl = 4f; // how quickly you can steer in the air
+    [SerializeField] private float walkSpeed = 5f;
+    [SerializeField] private float sprintSpeed = 7.5f;
 
-    [Header("Jumping")]
-    public float jumpHeight = 1.4f;
-    public float gravity = -25f;
-    public float fallMultiplier = 1.8f; // fall faster than you rise
-    public float jumpCutMultiplier = 2.5f; // extra gravity when jump is released early
-    public float coyoteTime = 0.12f; // grace period after leaving ledge
-    public float jumpBufferTime = 0.12f; // grace period for pressing jump early
+    [Header("Acceleration")]
+    [SerializeField] private float groundAcceleration = 50f; // high = snappy on the ground
+    [SerializeField] private float airAcceleration = 10f;    // low = momentum carries in the air
+
+    [Header("Jump")]
+    [SerializeField] private float jumpHeight = 1.4f;
+    [SerializeField] private float gravity = -25f;
 
     private CharacterController controller;
+    private Vector3 velocity;   // current speed in every direction
+
+    // Input, saved by the On... methods and used in Update
     private Vector2 moveInput;
     private bool sprintHeld;
-    private bool jumpHeld;
+    private bool jumpPressed;
 
-    private Vector3 horizontalVelocity;
-    private float verticalVelocity;
-    private float lastGroundedTime = -999f;
-    private float lastJumpPressedTime = -999f;
-
+    // Other scripts can read these, but only this script can change them
     public bool IsSprinting { get; private set; }
+    public bool IsGrounded { get; private set; }
 
     void Awake()
     {
         controller = GetComponent<CharacterController>();
     }
+
+    // ---------- Input ----------
 
     public void OnMove(InputValue value)
     {
@@ -44,56 +45,53 @@ public class PlayerMovement : MonoBehaviour
         sprintHeld = value.isPressed;
     }
 
-    private void OnJump(InputValue value)
+    public void OnJump(InputValue value)
     {
-        jumpHeld = value.isPressed;
-        if (jumpHeld)
-            lastJumpPressedTime = Time.time;
+        if (value.isPressed) jumpPressed = true;
     }
+
+    // ---------- Every frame ----------
 
     void Update()
     {
-        bool grounded = controller.isGrounded;
-        if (grounded) lastGroundedTime = Time.time;
+        IsGrounded = controller.isGrounded;
 
-        // horizontal movement: full control on ground, limited in the air. only sprint if moving forward
+        MoveHorizontal();
+        MoveVertical();
+
+        controller.Move(velocity * Time.deltaTime);
+    }
+
+    void MoveHorizontal()
+    {
+        // Only sprint while moving forward
         IsSprinting = sprintHeld && moveInput.y > 0f;
         float speed = IsSprinting ? sprintSpeed : walkSpeed;
 
+        // Turn WASD into a direction based on where the player is facing
         Vector3 direction = transform.right * moveInput.x + transform.forward * moveInput.y;
         Vector3 targetVelocity = Vector3.ClampMagnitude(direction, 1f) * speed;
 
-        if (grounded)
-            horizontalVelocity = targetVelocity;
-        else
-            horizontalVelocity = Vector3.Lerp(horizontalVelocity, targetVelocity, airControl * Time.deltaTime);
+        // Speed up or slow down toward the target instead of snapping to it
+        float acceleration = IsGrounded ? groundAcceleration : airAcceleration;
+        Vector3 horizontal = new Vector3(velocity.x, 0f, velocity.z);
+        horizontal = Vector3.MoveTowards(horizontal, targetVelocity, acceleration * Time.deltaTime);
 
-        // stay snapped to ground
-        if (grounded && verticalVelocity < 0f)
-            verticalVelocity = -2f;
+        velocity.x = horizontal.x;
+        velocity.z = horizontal.z;
+    }
 
-        // jump, if pressed recently (buffer) and grounded recently (coyote time)
-        bool jumpBuffered = Time.time - lastJumpPressedTime <= jumpBufferTime;
-        bool coyoteOk = Time.time - lastGroundedTime <= coyoteTime;
-        if (jumpBuffered && coyoteOk)
-        {
-            verticalVelocity = Mathf.Sqrt(jumpHeight * 2f * -gravity);
-            lastJumpPressedTime = -999f; // use up the press
-            lastGroundedTime = -999f; // use up the coyote window
-        }
+    void MoveVertical()
+    {
+        // A small downward push keeps us snapped to the ground
+        if (IsGrounded && velocity.y < 0f)
+            velocity.y = -2f;
 
-        // gravity: normal while rising, stronger while falling or when jump is released early
-        float currentGravity = gravity;
-        if (verticalVelocity < 0f)
-            currentGravity *= fallMultiplier;
-        else if (!jumpHeld)
-            currentGravity *= jumpCutMultiplier;
-        verticalVelocity += currentGravity * Time.deltaTime;
+        if (jumpPressed && IsGrounded)
+            velocity.y = Mathf.Sqrt(jumpHeight * 2f * -gravity);
+        jumpPressed = false;   // a press only counts for one frame
 
-        // move, and stop if hitting a cieling
-        CollisionFlags hits = controller.Move((horizontalVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
-        if ((hits & CollisionFlags.Above) != 0 && verticalVelocity > 0f)
-            verticalVelocity = 0f;
+        velocity.y += gravity * Time.deltaTime;
     }
 
     void OnDisable()
