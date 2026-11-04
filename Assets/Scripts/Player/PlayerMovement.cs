@@ -18,6 +18,7 @@ public class PlayerMovement : MonoBehaviour
 
     private CharacterController controller;
     private Vector3 velocity;   // current speed in every direction
+    private PlayerStats stats;
 
     // Input, saved by the On... methods and used in Update
     private Vector2 moveInput;
@@ -31,6 +32,7 @@ public class PlayerMovement : MonoBehaviour
     void Awake()
     {
         controller = GetComponent<CharacterController>();
+        stats = GetComponent<PlayerStats>();
     }
 
     // ---------- Input ----------
@@ -66,7 +68,7 @@ public class PlayerMovement : MonoBehaviour
     {
         // Only sprint while moving forward
         IsSprinting = sprintHeld && moveInput.y > 0f;
-        float speed = IsSprinting ? sprintSpeed : walkSpeed;
+        float speed = (IsSprinting ? sprintSpeed : walkSpeed) * stats.SpeedMultiplier;
 
         // Turn WASD into a direction based on where the player is facing
         Vector3 direction = transform.right * moveInput.x + transform.forward * moveInput.y;

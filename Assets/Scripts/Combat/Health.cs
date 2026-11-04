@@ -38,4 +38,28 @@ public class Health : MonoBehaviour
     {
         CurrentHealth = maxHealth;
     }
+
+    public void SetMaxHealth(int newMax)
+    {
+        int gained = newMax - maxHealth;
+        maxHealth = newMax;
+
+        if (gained > 0 && !IsDead)
+            CurrentHealth += gained;
+
+        CurrentHealth = Mathf.Min(CurrentHealth, maxHealth);
+    }
+
+    // Testing
+    [ContextMenu("Test: Take 1 Damage")]
+    void TestDamage()
+    {
+        TakeDamage(1);
+    }
+
+    [ContextMenu("Test: Heal 1")]
+    void TestHeal()
+    {
+        Heal(1);
+    }
 }
