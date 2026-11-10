@@ -9,6 +9,7 @@ public class PlayerLook : MonoBehaviour
 
     private Vector2 lookInput;
     private float pitch;   // how far the camera is tilted up or down
+    public float Pitch => pitch;
 
     void Awake()
     {

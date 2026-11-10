@@ -13,6 +13,14 @@ public class Health : MonoBehaviour
     public event Action Damaged;
     public event Action Died;
 
+    public bool IsInvulnerable { get; set; }
+
+    [SerializeField] private float invincibilityAfterHit = 0f;   // player ~0.6, enemies 0
+
+    private float invincibleUntil;
+
+    public float InvincibilityAfterHit => invincibilityAfterHit;
+
     void Awake()
     {
         CurrentHealth = maxHealth;
@@ -20,9 +28,10 @@ public class Health : MonoBehaviour
 
     public void TakeDamage(int amount)
     {
-        if (IsDead) return;
+        if (IsDead || IsInvulnerable || Time.time < invincibleUntil) return;
 
         CurrentHealth = Mathf.Max(CurrentHealth - amount, 0);
+        invincibleUntil = Time.time + invincibilityAfterHit;
         Damaged?.Invoke();
 
         if (IsDead) Died?.Invoke();

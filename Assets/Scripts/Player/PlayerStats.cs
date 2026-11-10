@@ -49,6 +49,8 @@ public class PlayerStats : MonoBehaviour
     public int DamageDie => baseDamageDie;
     public float CritMultiplier => baseCritMultiplier;
 
+    public event System.Action StatsChanged;
+
     void Awake()
     {
         health = GetComponent<Health>();
@@ -80,6 +82,7 @@ public class PlayerStats : MonoBehaviour
 
         Debug.Log($"Stats: HP {MaxHealth} | Damage d{baseDamageDie}+{BonusDamage} | " +
                   $"Speed x{SpeedMultiplier:F2} | AP {MaxActionPoints} | Crit {CritChance:P0}");
+        StatsChanged?.Invoke();
     }
 
     public void AddInvestmentPoints(int amount)

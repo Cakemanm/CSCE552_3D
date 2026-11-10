@@ -16,16 +16,13 @@ public class CharacterSheet : MonoBehaviour
 
     private PlayerStats stats;
     private Health health;
-    private PlayerLook look;
-    private PlayerAttack attack;
-    private bool isOpen;
+    private PlayerMenus menus;
 
     void Awake()
     {
         stats = GetComponent<PlayerStats>();
         health = GetComponent<Health>();
-        look = GetComponent<PlayerLook>();
-        attack = GetComponent<PlayerAttack>();
+        menus = GetComponent<PlayerMenus>();
     }
 
     void Start()
@@ -33,30 +30,28 @@ public class CharacterSheet : MonoBehaviour
         foreach (StatRow row in statRows)
             row.Init(stats, this);
 
-        SetOpen(false);
+        panel.SetActive(false);
     }
 
     public void OnCharacterSheet(InputValue value)
     {
-        if (value.isPressed)
-            SetOpen(!isOpen);
+        if (!value.isPressed) return;
+
+        if (menus.IsOpen(panel))
+            menus.Close(panel);
+        else
+            Open();
     }
 
-    public void SetOpen(bool open)
+    public void Open()
     {
-        isOpen = open;
-        panel.SetActive(open);
-
-        // Free the cursor to click buttons; stop looking and attacking meanwhile
-        look.enabled = !open;
-        attack.enabled = !open;
-        Cursor.lockState = open ? CursorLockMode.None : CursorLockMode.Locked;
-        Cursor.visible = open;
+        // Freeze time only when opened at a campfire (resting)
+        menus.Open(panel, freezeTime: AtCampfire);
     }
 
     void Update()
     {
-        if (!isOpen) return;
+        if (!menus.IsOpen(panel)) return;
 
         headerText.text = BuildHeader();
         foreach (StatRow row in statRows)
