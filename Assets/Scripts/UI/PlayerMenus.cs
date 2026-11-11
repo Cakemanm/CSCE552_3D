@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // The single owner of "a menu is open": one menu at a time, cursor, controls and time freeze
 public class PlayerMenus : MonoBehaviour
@@ -14,6 +15,17 @@ public class PlayerMenus : MonoBehaviour
     {
         look = GetComponent<PlayerLook>();
         attack = GetComponent<PlayerAttack>();
+    }
+
+    void Update()
+    {
+        // In the editor, Esc always frees the cursor. Clicking back into the game re-locks it.
+        if (!AnyOpen && Cursor.lockState != CursorLockMode.Locked
+            && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
     }
 
     public bool IsOpen(GameObject panel)
@@ -40,6 +52,13 @@ public class PlayerMenus : MonoBehaviour
         panel.SetActive(false);
         SetGameplayControls(true);
         Time.timeScale = 1f;
+    }
+
+    // Closes whatever menu is open (used by Esc to back out of menus)
+    public void CloseCurrent()
+    {
+        if (openPanel != null)
+            Close(openPanel);
     }
 
     void SetGameplayControls(bool on)

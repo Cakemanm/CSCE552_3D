@@ -1,62 +1,55 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+// Swings the sword: waits for the wind-up, then opens the sword's Hitbox for a moment
 public class PlayerAttack : MonoBehaviour
 {
-    [Header("Reach")]
-    [SerializeField] private float range = 1.5f;       // how far in front of the camera the hit lands
-    [SerializeField] private float hitRadius = 0.8f;   // how big the hit area is
+    [Header("Hitbox")]
+    [SerializeField] private Hitbox swordHitbox;   // a child of the camera, in front of you
 
     [Header("Timing")]
-    [SerializeField] private float windUp = 0.1f;      // delay before the hit lands
+    [SerializeField] private float windUp = 0.1f;      // delay before the hit
+    [SerializeField] private float activeTime = 0.1f;  // how long the hitbox stays open
     [SerializeField] private float cooldown = 0.45f;   // time between swings
 
-    private Transform cameraTransform;
-    private float nextAttackTime;
     private PlayerStats stats;
+    private float nextAttackTime;
+    private bool lastSwingWasCrit;
 
-    // True while a swing is happening (useful later for blocking and parrying)
     public bool IsAttacking => Time.time < nextAttackTime;
 
     void Awake()
     {
-        cameraTransform = GetComponentInChildren<Camera>().transform;
         stats = GetComponent<PlayerStats>();
+    }
+
+    void OnEnable()
+    {
+        swordHitbox.HitLanded += OnHitLanded;
+    }
+
+    void OnDisable()
+    {
+        swordHitbox.HitLanded -= OnHitLanded;
     }
 
     public void OnAttack(InputValue value)
     {
-        if (!enabled) return;
-        if (!value.isPressed || IsAttacking) return;
+        if (!enabled || !value.isPressed || IsAttacking) return;
 
         nextAttackTime = Time.time + cooldown;
-        Invoke(nameof(DealDamage), windUp);
+        Invoke(nameof(Swing), windUp);
     }
 
-    void DealDamage()
+    void Swing()
     {
-        int damage = stats.RollDamage(out bool isCrit);   // one roll per swing
-
-        Vector3 hitCenter = cameraTransform.position + cameraTransform.forward * range;
-        Collider[] hits = Physics.OverlapSphere(hitCenter, hitRadius);
-
-        foreach (Collider hit in hits)
-        {
-            Health target = hit.GetComponentInParent<Health>();
-            if (target == null || target.gameObject == gameObject) continue;
-
-            target.TakeDamage(damage);
-            Debug.Log($"Hit {target.name} for {damage}" + (isCrit ? " (CRIT!)" : ""));
-        }
+        Debug.Log("Swing");
+        int damage = stats.RollDamage(out lastSwingWasCrit);   // one roll per swing
+        swordHitbox.Open(damage, DamageType.Normal, activeTime);
     }
 
-    // Shows the hit area in the Scene view when the player is selected
-    void OnDrawGizmosSelected()
+    void OnHitLanded(Hurtbox target, int damage)
     {
-        Camera cam = GetComponentInChildren<Camera>();
-        if (cam == null) return;
-
-        Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(cam.transform.position + cam.transform.forward * range, hitRadius);
+        Debug.Log($"Hit {target.name} for {damage}" + (lastSwingWasCrit ? " (CRIT!)" : ""));
     }
 }

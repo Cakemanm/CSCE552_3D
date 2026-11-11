@@ -12,7 +12,8 @@ GameObject:
   - component: {fileID: 4803401237311206912}
   - component: {fileID: 2778276086139888880}
   - component: {fileID: 7505263693254696355}
-  - component: {fileID: 3104568265073092309}
+  - component: {fileID: -3026786369025818846}
+  - component: {fileID: 2281947293714508679}
   m_Layer: 0
   m_Name: InvestmentPoint
   m_TagString: Untagged
@@ -113,7 +114,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &3104568265073092309
+--- !u!114 &-3026786369025818846
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -122,8 +123,23 @@ MonoBehaviour:
   m_GameObject: {fileID: 5294850135022250550}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a91b2b3bed517744fa2cf3afbad428e1, type: 3}
+  m_Script: {fileID: 11500000, guid: 215ddf183798aa94b9ffc76b064fd40a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InvestmentPointPickup
-  amount: 1
+  m_EditorClassIdentifier: Assembly-CSharp::Pickup
   spinSpeed: 90
+  bobHeight: 0.15
+  bobSpeed: 2
+  pickupSound: {fileID: 0}
+--- !u!114 &2281947293714508679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5294850135022250550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 186501d6693e24f46908693b95200bae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GiveInvestmentPoints
+  amount: 1

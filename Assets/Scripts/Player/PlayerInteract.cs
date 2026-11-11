@@ -31,9 +31,12 @@ public class PlayerInteract : MonoBehaviour
 
     IInteractable FindInteractable()
     {
-        if (Physics.Raycast(cameraTransform.position, cameraTransform.forward, out RaycastHit hit, range,
-                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        if (Physics.SphereCast(cameraTransform.position, 0.3f, cameraTransform.forward, out RaycastHit hit, range,
+                       Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            Debug.Log("Looking at: " + hit.collider.name);
             return hit.collider.GetComponentInParent<IInteractable>();
+        }
 
         return null;
     }
