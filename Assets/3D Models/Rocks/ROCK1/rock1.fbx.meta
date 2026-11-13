@@ -3,7 +3,12 @@ guid: fb755d216dca2004091fb1b9f1dc85b6
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ROCK
+    second: {fileID: 2100000, guid: c4ef0ce0f62ca67408f45ec386b70526, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
