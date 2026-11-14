@@ -10,6 +10,7 @@ public class HostileAI : MonoBehaviour
     [SerializeField] private Transform firePoint;
     [SerializeField] private GameObject projectilePrefab;
     [SerializeField] private Rigidbody enemyRb;
+    [SerializeField] private Animator anim;
 
     [Header("Layers")]
     [SerializeField] private LayerMask terrainLayer;
@@ -104,6 +105,8 @@ public class HostileAI : MonoBehaviour
 
     private void FireProjectile()
     {
+        // anim.SetBool("isAttacking", true); // play attack animation if attacking player
+
         if (projectilePrefab == null || firePoint == null) return;
 
         Rigidbody projectileRb = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity).GetComponent<Rigidbody>();
@@ -137,6 +140,8 @@ public class HostileAI : MonoBehaviour
 
     private void PerformPatrol()
     {
+        anim.SetBool("isAttacking", false); // stop attack animation when patrolling
+        
         if (!hasPatrolPoint)
             FindPatrolPoint();
 
@@ -149,6 +154,8 @@ public class HostileAI : MonoBehaviour
 
     private void PerformChase()
     {
+        anim.SetBool("isAttacking", false); // stop attack animation when chasing
+
         if (playerTransform != null)
         {
             navAgent.SetDestination(playerTransform.position);
@@ -157,6 +164,8 @@ public class HostileAI : MonoBehaviour
 
     private void PerformAttack()
     {
+        anim.SetBool("isAttacking", true); // play attack animation when attacking
+
         navAgent.SetDestination(transform.position);
 
         if (playerTransform != null)
