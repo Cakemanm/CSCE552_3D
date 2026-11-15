@@ -27,8 +27,8 @@ public class SlimeHostileAI : MonoBehaviour
     [Header("Jump Settings")]
     [SerializeField] private float jumpForce = 7f;
     [SerializeField] private float jumpForwardForce = 5f;
-    [SerializeField] private float jumpCooldown = 1f;
-    [SerializeField] private float jumpDistance = 15f;
+    [SerializeField] private float jumpCooldown = 5f;
+    private float jumpDistance = 20f;
     private bool canJump = true;
 
     private bool isPlayerVisible;
@@ -44,6 +44,8 @@ public class SlimeHostileAI : MonoBehaviour
 
     private void Awake()
     {
+        jumpDistance = visionRange;
+
         if (playerTransform == null)
         {
             GameObject playerObj = GameObject.Find("Player");
@@ -64,7 +66,7 @@ public class SlimeHostileAI : MonoBehaviour
         if (isAirborne)
         {
             airborneTimer += Time.deltaTime;
-            Debug.Log($"{name}: airborneTimer={airborneTimer:F2}");
+            // Debug.Log($"{name}: airborneTimer={airborneTimer:F2}");
 
             if (airborneTimer >= minAirborneTime)
             {
@@ -84,11 +86,11 @@ public class SlimeHostileAI : MonoBehaviour
         isGrounded = Physics.CheckSphere(checkPosition, groundCheckDistance, terrainLayer);
         float speed = enemyRb.linearVelocity.magnitude;
 
-        Debug.Log($"{name}: CheckForLanding - isGrounded={isGrounded}, speed={speed:F3}");
+        // Debug.Log($"{name}: CheckForLanding - isGrounded={isGrounded}, speed={speed:F3}");
 
         if (isGrounded && enemyRb.linearVelocity.y <= 0f)
         {
-            Debug.Log($"{name}: Landing conditions met, calling DisableAirborne");
+            // Debug.Log($"{name}: Landing conditions met, calling DisableAirborne");
             DisableAirborne(); // Re-enable the enemy's AI and NavMeshAgent
         }
     }
@@ -110,16 +112,27 @@ public class SlimeHostileAI : MonoBehaviour
 
     private void FindPatrolPoint()
     {
-        float randomX = Random.Range(-patrolRadius, patrolRadius);
-        float randomZ = Random.Range(-patrolRadius, patrolRadius);
-
-        Vector3 potentialPoint = new Vector3(transform.position.x + randomX, transform.position.y, transform.position.z + randomZ);
-
-        if (Physics.Raycast(potentialPoint, -transform.up, 2f, terrainLayer))
+        for (int i = 0; i < 10; i++)
         {
-            currentPatrolPoint = potentialPoint;
-            hasPatrolPoint = true;
+            float randomX = Random.Range(-patrolRadius, patrolRadius);
+            float randomZ = Random.Range(-patrolRadius, patrolRadius);
+
+            Vector3 potentialPoint = new Vector3(transform.position.x + randomX, transform.position.y, transform.position.z + randomZ);
+
+            if (NavMesh.SamplePosition(potentialPoint, out NavMeshHit hit, 3f, NavMesh.AllAreas))
+            {
+                if (Vector3.Distance(transform.position, hit.position) > 3f)
+                {
+                    currentPatrolPoint = hit.position;
+                    Debug.Log($"{name}: NEW PATROL POINT: {currentPatrolPoint}");
+
+                    hasPatrolPoint = true;
+                    return;
+                }
+            }
         }
+
+        hasPatrolPoint = false;
     }
 
     private void PerformPatrol()
@@ -127,17 +140,23 @@ public class SlimeHostileAI : MonoBehaviour
         if (!hasPatrolPoint)
             FindPatrolPoint();
 
-        if (hasPatrolPoint)
-            navAgent.SetDestination(currentPatrolPoint);
+        if (hasPatrolPoint && canJump && !isAirborne)
+        {
+            // navAgent.SetDestination(currentPatrolPoint);
+            JumpTowardPoint();
+        }
 
-        if (Vector3.Distance(transform.position, currentPatrolPoint) < 1f)
+        if (hasPatrolPoint && Vector3.Distance(transform.position, currentPatrolPoint) < jumpForwardForce)
             hasPatrolPoint = false;
     }
 
     private void PerformChase()
     {
         if (playerTransform == null)
+        {
+            Debug.Log("No player transform");
             return;
+        }
         
         float distance = Vector3.Distance(transform.position, playerTransform.position);
 
@@ -145,16 +164,22 @@ public class SlimeHostileAI : MonoBehaviour
         {
             JumpTowardPlayer();
         }
+        else
+        {
+            Debug.Log("Player is too far to jump");
+        }
     }
 
     private void UpdateBehaviourState()
     {
         if (!isPlayerVisible && !isPlayerInRange)
         {
+            Debug.Log("SLIME PATROLLING");
             PerformPatrol();
         }
         else if ((isPlayerVisible && !isPlayerInRange) || (isPlayerVisible && isPlayerInRange))
         {
+            Debug.Log("SLIME CHASING");
             PerformChase();
         }
     }
@@ -169,7 +194,7 @@ public class SlimeHostileAI : MonoBehaviour
         enemyRb.isKinematic = false;
         enemyRb.linearVelocity = Vector3.zero;
 
-        Debug.Log($"{name}: EnableAirborne called. isAirborne={isAirborne}");
+        // Debug.Log($"{name}: EnableAirborne called. isAirborne={isAirborne}");
     }
 
     public void DisableAirborne()
@@ -208,6 +233,35 @@ public class SlimeHostileAI : MonoBehaviour
         EnableAirborne();
 
         Vector3 jumpVelocity = direction * jumpForwardForce;
+        jumpVelocity.y = jumpForce;
+        enemyRb.AddForce(jumpVelocity, ForceMode.VelocityChange);
+
+        canJump = false;
+        hasPatrolPoint = false;
+        StartCoroutine(JumpCooldown());
+    }
+
+    private void JumpTowardPoint()
+    {
+        if (!canJump || currentPatrolPoint == null)
+            return;
+        
+        Vector3 direction = currentPatrolPoint - transform.position;
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude < 0.01f)
+            return;
+
+        direction.Normalize();
+
+        // Face the patrol point before jumping
+        transform.rotation = Quaternion.LookRotation(direction);
+
+        // Disable the NavMeshAgent while airborne
+        EnableAirborne();
+        Debug.Log($"{name}: JUMPING FROM {transform.position} TOWARD {currentPatrolPoint}");
+
+        Vector3 jumpVelocity = direction * (jumpForwardForce / 2f); // Use half the forward force for patrol jumps
         jumpVelocity.y = jumpForce;
         enemyRb.AddForce(jumpVelocity, ForceMode.VelocityChange);
 
