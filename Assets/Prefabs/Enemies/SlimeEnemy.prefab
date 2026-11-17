@@ -17,7 +17,11 @@ GameObject:
   - component: {fileID: 2492112044800437908}
   - component: {fileID: 9154560142793101906}
   - component: {fileID: 7398576357745983088}
-  m_Layer: 0
+  - component: {fileID: 6176832962773269509}
+  - component: {fileID: 4828174245742295841}
+  - component: {fileID: 6784523625438876063}
+  - component: {fileID: 6033207615218059961}
+  m_Layer: 7
   m_Name: SlimeEnemy
   m_TagString: Enemy
   m_Icon: {fileID: 0}
@@ -238,10 +242,70 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DamageZone
   damage: 1
-  damageType: 0
+  damageType: 1
   affects: 0
   slowMultiplier: 1
   touchMargin: 0.1
+--- !u!114 &6176832962773269509
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1614240477461862380}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ac54e0f0607582498bb133f2d32f1c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DropOnDeath
+  drops:
+  - prefab: {fileID: 5294850135022250550, guid: 569cca6f18865a042ae5f29f62a31a90, type: 3}
+    chance: 0.334
+    count: 1
+  - prefab: {fileID: 2951111025554427894, guid: db9ace92392ad4e479e70434971a92de, type: 3}
+    chance: 1
+    count: 2
+  scatter: 0.75
+--- !u!114 &4828174245742295841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1614240477461862380}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e28c64065d252643b9ee6bf15096962, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Health
+  maxHealth: 4
+  invincibilityAfterHit: 0
+--- !u!114 &6784523625438876063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1614240477461862380}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a677e12d2b3273b4cb42f26b079d3503, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DisableEnemy
+--- !u!114 &6033207615218059961
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1614240477461862380}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cef79e8c9d857fe41801b525e1db269a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hurtbox
+  team: 1
+  immunities: 
 --- !u!1 &6672736459164596471
 GameObject:
   m_ObjectHideFlags: 0
@@ -251,7 +315,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3945664532024379050}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: FirePoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -333,9 +397,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -3756473180518285571, guid: d508f3f653b4b154e9caf87ca5657910, type: 3}
+      propertyPath: m_Layer
+      value: 7
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: d508f3f653b4b154e9caf87ca5657910, type: 3}
       propertyPath: m_Name
       value: slime
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: d508f3f653b4b154e9caf87ca5657910, type: 3}
+      propertyPath: m_Layer
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 5233112405309087440, guid: d508f3f653b4b154e9caf87ca5657910, type: 3}
+      propertyPath: m_Layer
+      value: 7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
