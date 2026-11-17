@@ -133,6 +133,7 @@ public class HostileAI : MonoBehaviour
     private IEnumerator AttackCooldownRoutine()
     {
         isOnAttackCooldown = true;
+        // Stay on last frame of attack animation for the duration of the cooldown
         yield return new WaitForSeconds(attackCooldown);
         isOnAttackCooldown = false;
     }
@@ -162,6 +163,8 @@ public class HostileAI : MonoBehaviour
         }
     }
 
+    private static readonly int AttackingHash = Animator.StringToHash("rig|Skeleton_Attack");
+
     private void PerformAttack()
     {
         anim.SetBool("isAttacking", true); // play attack animation when attacking
@@ -175,6 +178,7 @@ public class HostileAI : MonoBehaviour
 
         if (!isOnAttackCooldown)
         {
+            anim.Play(AttackingHash, 0, 0f); // Restart the attack animation
             FireProjectile();
             StartCoroutine(AttackCooldownRoutine());
         }

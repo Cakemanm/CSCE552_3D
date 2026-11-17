@@ -47,7 +47,7 @@ GameObject:
   - component: {fileID: 8513819912993384435}
   - component: {fileID: 7163558244271076300}
   m_Layer: 0
-  m_Name: TEMPEnemy
+  m_Name: SkeletonEnemy
   m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -224,9 +224,9 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   patrolRadius: 10
-  attackCooldown: 1
-  forwardShotForce: 10
-  verticalShotForce: 5
+  attackCooldown: 2
+  forwardShotForce: 15
+  verticalShotForce: 2.5
   visionRange: 20
   engagementRange: 10
   isGrounded: 0
