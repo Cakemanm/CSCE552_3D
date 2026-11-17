@@ -155,6 +155,7 @@ public class SlimeHostileAI : MonoBehaviour
         if (playerTransform == null)
         {
             Debug.Log("No player transform");
+            playerTransform = GameObject.FindGameObjectWithTag("Player").transform;
             return;
         }
         

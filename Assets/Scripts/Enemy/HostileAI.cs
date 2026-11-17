@@ -43,7 +43,7 @@ public class HostileAI : MonoBehaviour
     {
         if (playerTransform == null)
         {
-            GameObject playerObj = GameObject.Find("Player");
+            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
             if (playerObj != null)
             {
                 playerTransform = playerObj.transform;
