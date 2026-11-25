@@ -24,4 +24,11 @@ public class PlayerWallet : MonoBehaviour
         CoinsChanged?.Invoke(coins);
         return true;
     }
+
+    // Used when loading a save
+    public void SetCoins(int amount)
+    {
+        coins = amount;
+        CoinsChanged?.Invoke(coins);
+    }
 }

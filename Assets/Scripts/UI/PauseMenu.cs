@@ -7,12 +7,14 @@ public class PauseMenu : MonoBehaviour
 {
     [Header("Panels")]
     [SerializeField] private GameObject pausePanel;    // the whole pause screen
-    [SerializeField] private GameObject buttonGroup;   // holds the four buttons
-    [SerializeField] private SettingsMenu settings;    // settings panel, inside pausePanel
+    [SerializeField] private GameObject buttonGroup;   // holds the buttons
+    [SerializeField] private SettingsMenu settings;    // inside pausePanel
+    [SerializeField] private ControlsMenu controls;    // inside pausePanel
 
     [Header("Buttons")]
     [SerializeField] private Button resumeButton;
     [SerializeField] private Button settingsButton;
+    [SerializeField] private Button controlsButton;
     [SerializeField] private Button mainMenuButton;
     [SerializeField] private Button quitButton;
 
@@ -30,8 +32,12 @@ public class PauseMenu : MonoBehaviour
     {
         pausePanel.SetActive(false);
 
+        settings.gameObject.SetActive(false);
+        controls.gameObject.SetActive(false);
+
         resumeButton.onClick.AddListener(Resume);
         settingsButton.onClick.AddListener(() => settings.Open(buttonGroup));
+        controlsButton.onClick.AddListener(() => controls.Open(buttonGroup));
         mainMenuButton.onClick.AddListener(() => GameFlow.LoadScene(mainMenuScene));
         quitButton.onClick.AddListener(GameFlow.Quit);
     }
@@ -43,7 +49,7 @@ public class PauseMenu : MonoBehaviour
         if (menus.IsOpen(pausePanel))
             Resume();
         else if (menus.AnyOpen)
-            menus.CloseCurrent();   // Esc first backs out of any other menu
+            menus.CloseCurrent();   // Esc first backs out of other menus (if they allow it)
         else
             Pause();
     }
@@ -53,6 +59,7 @@ public class PauseMenu : MonoBehaviour
         // Always open on the main buttons, not wherever we left off
         buttonGroup.SetActive(true);
         settings.gameObject.SetActive(false);
+        controls.gameObject.SetActive(false);
 
         menus.Open(pausePanel, freezeTime: true);
     }

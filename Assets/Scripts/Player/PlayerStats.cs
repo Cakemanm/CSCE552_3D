@@ -166,4 +166,17 @@ public class PlayerStats : MonoBehaviour
     {
         AddInvestmentPoints(1);
     }
+
+    public void LoadFromSave (SaveData data)
+    {
+        strength = data.strength;
+        agility = data.agility;
+        vitality = data.vitality;
+        insight = data.insight;
+        spirit = data.spirit;
+        investmentPoints = data.investmentPoints;
+
+        ApplyStats();
+        CurrentActionPoints = MaxActionPoints;
+    }
 }

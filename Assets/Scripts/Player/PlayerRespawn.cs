@@ -4,6 +4,7 @@ using UnityEngine;
 [RequireComponent(typeof(Health), typeof(PlayerStats), typeof(PlayerMovement))]
 public class PlayerRespawn : MonoBehaviour
 {
+    [SerializeField] private bool autoRespawn = false;   // true: come back on a timer. false: wait for the death screen
     [SerializeField] private float respawnDelay = 2f;
 
     public Campfire CurrentSpawn { get; private set; }
@@ -11,7 +12,9 @@ public class PlayerRespawn : MonoBehaviour
     // Other scripts can read the list, but only this script can add to it
     public IReadOnlyList<Campfire> UnlockedCampfires => unlocked;
 
-    // Announced every time the player rests (enemies will respawn on this later)
+    public string CurrentSpawnId => CurrentSpawn != null ? CurrentSpawn.Id : "";
+
+    // Announced every time the player rests (saving and enemy respawns listen to this)
     public event System.Action Rested;
 
     private List<Campfire> unlocked = new List<Campfire>();
@@ -79,10 +82,13 @@ public class PlayerRespawn : MonoBehaviour
     void OnDied()
     {
         movement.enabled = false;
-        Invoke(nameof(Respawn), respawnDelay);
+
+        if (autoRespawn)
+            Invoke(nameof(Respawn), respawnDelay);
     }
 
-    void Respawn()
+    // Called by the death screen's Respawn button (or the timer)
+    public void Respawn()
     {
         if (CurrentSpawn != null)
             MoveTo(CurrentSpawn.SpawnPoint.position, CurrentSpawn.SpawnPoint.rotation);
@@ -91,6 +97,36 @@ public class PlayerRespawn : MonoBehaviour
 
         RestoreVitals();
         movement.enabled = true;
+    }
+
+    // ---------- Saving and loading ----------
+
+    public List<string> GetLitCampfireIds()
+    {
+        List<string> ids = new List<string>();
+        foreach (Campfire fire in unlocked)
+            ids.Add(fire.Id);
+        return ids;
+    }
+
+    public void RestoreFromSave(List<string> litIds, string spawnId)
+    {
+        // Find every campfire in the scene and relight the saved ones
+        foreach (Campfire fire in FindObjectsByType<Campfire>(FindObjectsSortMode.None))
+        {
+            if (!litIds.Contains(fire.Id)) continue;
+
+            fire.SetLit();
+            if (!unlocked.Contains(fire))
+                unlocked.Add(fire);
+
+            if (fire.Id == spawnId)
+                CurrentSpawn = fire;
+        }
+
+        // Start the session at the saved campfire
+        if (CurrentSpawn != null)
+            MoveTo(CurrentSpawn.SpawnPoint.position, CurrentSpawn.SpawnPoint.rotation);
     }
 
     // ---------- Moving the player ----------

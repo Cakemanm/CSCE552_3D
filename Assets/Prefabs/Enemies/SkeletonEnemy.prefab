@@ -179,6 +179,7 @@ GameObject:
   - component: {fileID: 4056185013068626770}
   - component: {fileID: 5321889303716707243}
   - component: {fileID: 7091911698548130409}
+  - component: {fileID: -4693864610845951138}
   m_Layer: 7
   m_Name: SkeletonEnemy
   m_TagString: Enemy
@@ -434,6 +435,20 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 72fc71a45baf2784b965dcdf53ec4a5b, type: 3}
   hostileAI: {fileID: 7163558244271076300}
   slimeHostileAI: {fileID: 0}
+--- !u!114 &-4693864610845951138
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8063288099363588680}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8cc5b77e70f243347a0bde2f56f7faeb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitFlash
+  flashColor: {r: 1, g: 0.25, b: 0.25, a: 1}
+  flashTime: 0.12
 --- !u!1001 &3680568872740835111
 PrefabInstance:
   m_ObjectHideFlags: 0
