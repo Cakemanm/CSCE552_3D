@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 public class RandomSpawner : MonoBehaviour
 {
+    [Header("Enemy Settings")]
     // enemies to be chosen
     public GameObject[] enemies;
 
@@ -13,6 +14,7 @@ public class RandomSpawner : MonoBehaviour
     // spawn number of entities
     public int numEnemies;
 
+    [Header("Spawn Settings")]
     // trigger to spawn enemies
     public Collider spawnEnemies;
 
@@ -21,6 +23,17 @@ public class RandomSpawner : MonoBehaviour
 
     // spawn radius for enemies
     public float spawnRadius = 10f;
+
+    [Header("Other Settings")]
+    // Have the option to spawn enemies individually or spawn them all at once (if in higher quantities) to prevent lag spikes
+    public bool instantiateOnStart = false;
+    public GameObject[] blockedGates;
+
+    void Start()
+    {
+        if (instantiateOnStart) StartSpawnEnemies();
+        DisableGates();
+    }
 
     void Awake()
     {
@@ -33,7 +46,14 @@ public class RandomSpawner : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             spawnEnemies.enabled = false;
-            SpawnEnemies();
+            if (instantiateOnStart) {
+                EnableEnemies();
+            }
+            else
+            {
+                SpawnEnemies();
+            }
+            EnableGates();
         }
     }
 
@@ -45,7 +65,7 @@ public class RandomSpawner : MonoBehaviour
             int randIndex = Random.Range(0, enemies.Length);
             Vector3 randomSpawnPosition = parent.position + Random.insideUnitSphere * spawnRadius;
             randomSpawnPosition.y = 3;
-            Instantiate(enemies[randIndex], randomSpawnPosition, Quaternion.identity);
+            Instantiate(enemies[randIndex], randomSpawnPosition, Quaternion.identity, parent);
             StartCoroutine(SpawnDelay());
         }
     }
@@ -55,5 +75,53 @@ public class RandomSpawner : MonoBehaviour
         yield return new WaitForSeconds(spawnDelay);
         numEnemies--;
         SpawnEnemies();
+    }
+
+    public void StartSpawnEnemies()
+    {
+        if (numEnemies <= 0) return;
+        else
+        {
+            int randIndex = Random.Range(0, enemies.Length);
+            Vector3 randomSpawnPosition = parent.position + Random.insideUnitSphere * spawnRadius;
+            randomSpawnPosition.y = 3;
+            Instantiate(enemies[randIndex], randomSpawnPosition, Quaternion.identity, parent).SetActive(false);
+
+            numEnemies--;
+            StartSpawnEnemies();
+        }
+    }
+
+    public void EnableEnemies()
+    {
+        for (int i = 0; i < parent.childCount; i++)
+        {
+            parent.GetChild(i).gameObject.SetActive(true);
+        }
+    }
+
+    public void EnableGates()
+    {
+        for (int i = 0; i < blockedGates.Length; i++)
+        {
+            blockedGates[i].SetActive(true);
+        }
+    }
+
+    public void DisableGates()
+    {
+        for (int i = 0; i < blockedGates.Length; i++)
+        {
+            blockedGates[i].SetActive(false);
+        }
+    }
+
+    void Update()
+    {
+        if (parent.childCount <= blockedGates.Length)
+        {
+            DisableGates();
+            Destroy(gameObject);
+        }
     }
 }
