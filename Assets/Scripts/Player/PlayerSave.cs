@@ -7,6 +7,10 @@ using UnityEngine;
 [DefaultExecutionOrder(100)]
 public class PlayerSave : MonoBehaviour
 {
+    [Header("Testing")]
+    [Tooltip("Editor only: wipe the save every time you press Play, so each test starts fresh. Never affects builds.")]
+    [SerializeField] private bool freshStartInEditor = false;
+
     private PlayerStats stats;
     private PlayerWallet wallet;
     private PlayerAbilities abilities;
@@ -34,6 +38,14 @@ public class PlayerSave : MonoBehaviour
 
     void Start()
     {
+
+        if (freshStartInEditor && Application.isEditor)
+        {
+            SaveSystem.Delete();
+            Debug.Log("Fresh start: save deleted (turn off 'Fresh Start In Editor' on PlayerSave to keep progress)");
+            return;   // keep the starting values set in the Inspector
+        }
+
         SaveData data = SaveSystem.Load();
         if (data != null)
             Apply(data);

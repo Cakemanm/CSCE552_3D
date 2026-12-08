@@ -63,8 +63,15 @@ public class RandomSpawner : MonoBehaviour
         else
         {
             int randIndex = Random.Range(0, enemies.Length);
-            Vector3 randomSpawnPosition = parent.position + Random.insideUnitSphere * spawnRadius;
-            randomSpawnPosition.y = 3;
+
+            Vector2 randomCirclePosition = Random.insideUnitCircle * spawnRadius;
+
+            Vector3 randomSpawnPosition = new Vector3(
+                parent.position.x + randomCirclePosition.x,
+                parent.position.y,
+                parent.position.z + randomCirclePosition.y
+            );
+            
             Instantiate(enemies[randIndex], randomSpawnPosition, Quaternion.identity, parent);
             StartCoroutine(SpawnDelay());
         }
@@ -83,8 +90,15 @@ public class RandomSpawner : MonoBehaviour
         else
         {
             int randIndex = Random.Range(0, enemies.Length);
-            Vector3 randomSpawnPosition = parent.position + Random.insideUnitSphere * spawnRadius;
-            randomSpawnPosition.y = 3;
+
+            Vector2 randomCirclePosition = Random.insideUnitCircle * spawnRadius;
+
+            Vector3 randomSpawnPosition = new Vector3(
+                parent.position.x + randomCirclePosition.x,
+                parent.position.y,
+                parent.position.z + randomCirclePosition.y
+            );
+
             Instantiate(enemies[randIndex], randomSpawnPosition, Quaternion.identity, parent).SetActive(false);
 
             numEnemies--;
@@ -102,6 +116,8 @@ public class RandomSpawner : MonoBehaviour
 
     public void EnableGates()
     {
+        if (blockedGates == null) return;
+        
         for (int i = 0; i < blockedGates.Length; i++)
         {
             blockedGates[i].SetActive(true);
@@ -110,6 +126,8 @@ public class RandomSpawner : MonoBehaviour
 
     public void DisableGates()
     {
+        if (blockedGates == null) return;
+
         for (int i = 0; i < blockedGates.Length; i++)
         {
             blockedGates[i].SetActive(false);
@@ -118,7 +136,9 @@ public class RandomSpawner : MonoBehaviour
 
     void Update()
     {
-        if (parent.childCount <= blockedGates.Length)
+        int length = blockedGates != null ? blockedGates.Length : 0;
+        
+        if (parent.childCount <= length)
         {
             DisableGates();
             Destroy(gameObject);

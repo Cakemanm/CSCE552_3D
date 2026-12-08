@@ -8825,8 +8825,14 @@ PrefabInstance:
       propertyPath: m_Radius
       value: 20
       objectReference: {fileID: 0}
+    - target: {fileID: 7568348529218891757, guid: 7047a448bd0801e408198bda2c81e022, type: 3}
+      propertyPath: blockedGates.Array.size
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 3157940889273643600, guid: 7047a448bd0801e408198bda2c81e022, type: 3}
+    - {fileID: 4651530548449338026, guid: 7047a448bd0801e408198bda2c81e022, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7047a448bd0801e408198bda2c81e022, type: 3}

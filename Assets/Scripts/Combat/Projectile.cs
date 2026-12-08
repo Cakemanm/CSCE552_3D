@@ -23,7 +23,7 @@ public class Projectile : MonoBehaviour
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
-        rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;   // fast things don't skip through walls
+        rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;   // fast things don't skip through walls
         GetComponent<Collider>().isTrigger = true;
     }
 
@@ -48,6 +48,7 @@ public class Projectile : MonoBehaviour
     void OnTriggerEnter(Collider other)
     {
         if (other.isTrigger) return;   // fly through pickups, damage zones and other projectiles
+        if (other.gameObject.layer == LayerMask.NameToLayer("Ground")) Impact();   // destroy on ground layer
 
         Hurtbox hurtbox = other.GetComponentInParent<Hurtbox>();
         if (hurtbox != null)
