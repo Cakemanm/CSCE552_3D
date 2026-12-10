@@ -27,7 +27,9 @@ public class RandomSpawner : MonoBehaviour
     [Header("Other Settings")]
     // Have the option to spawn enemies individually or spawn them all at once (if in higher quantities) to prevent lag spikes
     public bool instantiateOnStart = false;
+    public bool needCampfire = false;
     public GameObject[] blockedGates;
+    public GameObject campfire;
 
     void Start()
     {
@@ -141,6 +143,11 @@ public class RandomSpawner : MonoBehaviour
         if (parent.childCount <= length)
         {
             DisableGates();
+            if (needCampfire)
+            {
+                // Logic to enable campfire or related behavior
+                if (campfire != null) campfire.SetActive(true);
+            }
             Destroy(gameObject);
         }
     }
