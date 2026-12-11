@@ -11,9 +11,10 @@ Material:
   m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
   m_Parent: {fileID: 2100000, guid: 7986f0d71dc57ed439bdbd4102ce4e81, type: 2}
   m_ModifiedSerializedProperties: 18
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _EMISSION
   m_InvalidKeywords: []
-  m_LightmapFlags: 4
+  m_LightmapFlags: 2
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
@@ -32,7 +33,7 @@ Material:
     m_Colors:
     - _BaseColor: {r: 0.7207546, g: 0.4935704, b: 0, a: 1}
     - _Color: {r: 0.7207546, g: 0.4935704, b: 0, a: 1}
-    - _EmissionColor: {r: 0.06415099, g: 0.06415099, b: 0.06415099, a: 1}
+    - _EmissionColor: {r: 1.4142135, g: 0.46324515, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &4176421322545228130
