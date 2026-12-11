@@ -188,10 +188,19 @@ MonoBehaviour:
   spawnEnemies: {fileID: 7511789649945642475}
   spawnDelay: 0.5
   spawnRadius: 10
+  obstacleLayers:
+    serializedVersion: 2
+    m_Bits: 201
+  navMeshSampleDistance: 2
+  spawnCheckRadius: 0.5
+  spawnCheckHeight: 0.5
+  spawnAttempts: 30
   instantiateOnStart: 1
+  needCampfire: 0
   blockedGates:
   - {fileID: 4651530548449338026}
   - {fileID: 3157940889273643600}
+  campfire: {fileID: 0}
 --- !u!1001 &8908081159567953210
 PrefabInstance:
   m_ObjectHideFlags: 0

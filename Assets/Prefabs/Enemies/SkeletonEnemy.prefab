@@ -363,7 +363,7 @@ MonoBehaviour:
   forwardShotForce: 15
   verticalShotForce: 2.5
   visionRange: 20
-  engagementRange: 10
+  engagementRange: 5
   isGrounded: 0
   isAirborne: 0
   groundCheckDistance: 2
@@ -394,7 +394,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e28c64065d252643b9ee6bf15096962, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 8
+  maxHealth: 10
   invincibilityAfterHit: 0
 --- !u!114 &5321889303716707243
 MonoBehaviour:
@@ -410,11 +410,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DropOnDeath
   drops:
   - prefab: {fileID: 5294850135022250550, guid: 569cca6f18865a042ae5f29f62a31a90, type: 3}
-    chance: 1
+    chance: 0.75
     count: 2
   - prefab: {fileID: 2951111025554427894, guid: db9ace92392ad4e479e70434971a92de, type: 3}
     chance: 1
-    count: 4
+    count: 5
   scatter: 0.75
 --- !u!114 &7091911698548130409
 MonoBehaviour:

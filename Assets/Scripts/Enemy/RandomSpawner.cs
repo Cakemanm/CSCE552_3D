@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.AI;
 
 public class RandomSpawner : MonoBehaviour
 {
@@ -23,6 +24,14 @@ public class RandomSpawner : MonoBehaviour
 
     // spawn radius for enemies
     public float spawnRadius = 10f;
+
+    // settings for checking valid spawn positions
+    [Header("Spawn Check Settings")]
+    public LayerMask obstacleLayers;
+    public float navMeshSampleDistance = 2f;
+    public float spawnCheckRadius = 0.5f;
+    public float spawnCheckHeight = 0.5f;
+    public int spawnAttempts = 30;
 
     [Header("Other Settings")]
     // Have the option to spawn enemies individually or spawn them all at once (if in higher quantities) to prevent lag spikes
@@ -61,22 +70,25 @@ public class RandomSpawner : MonoBehaviour
 
     public void SpawnEnemies()
     {
-        if (numEnemies <= 0) return;
-        else
+        if (numEnemies <= 0 || enemies.Length == 0) return;
+
+        if (!TryGetSpawnPosition(out Vector3 spawnPosition))
         {
-            int randIndex = Random.Range(0, enemies.Length);
-
-            Vector2 randomCirclePosition = Random.insideUnitCircle * spawnRadius;
-
-            Vector3 randomSpawnPosition = new Vector3(
-                parent.position.x + randomCirclePosition.x,
-                parent.position.y,
-                parent.position.z + randomCirclePosition.y
-            );
-            
-            Instantiate(enemies[randIndex], randomSpawnPosition, Quaternion.identity, parent);
-            StartCoroutine(SpawnDelay());
+            Debug.LogWarning("Could not find a valid enemy spawn position!");
+            numEnemies = 0;
+            return;
         }
+
+        int randIndex = Random.Range(0, enemies.Length);
+
+        Instantiate(
+            enemies[randIndex],
+            spawnPosition,
+            Quaternion.identity,
+            parent
+        );
+
+        StartCoroutine(SpawnDelay());
     }
 
     IEnumerator SpawnDelay()
@@ -88,24 +100,71 @@ public class RandomSpawner : MonoBehaviour
 
     public void StartSpawnEnemies()
     {
-        if (numEnemies <= 0) return;
-        else
+        while (numEnemies > 0 && enemies.Length > 0)
         {
+            if (!TryGetSpawnPosition(out Vector3 spawnPosition))
+            {
+                Debug.LogWarning("Could not find a valid enemy spawn position!");
+                numEnemies = 0;
+                break;
+            }
+
             int randIndex = Random.Range(0, enemies.Length);
 
-            Vector2 randomCirclePosition = Random.insideUnitCircle * spawnRadius;
+            Instantiate(
+                enemies[randIndex],
+                spawnPosition,
+                Quaternion.identity,
+                parent
+            ).SetActive(false);
 
-            Vector3 randomSpawnPosition = new Vector3(
+            numEnemies--;
+        }
+    }
+
+    private bool TryGetSpawnPosition(out Vector3 spawnPosition)
+    {
+        spawnPosition = Vector3.zero;
+
+        for (int i = 0; i < spawnAttempts; i++)
+        {
+            Vector2 randomCirclePosition =
+                Random.insideUnitCircle * spawnRadius;
+
+            Vector3 randomPosition = new Vector3(
                 parent.position.x + randomCirclePosition.x,
                 parent.position.y,
                 parent.position.z + randomCirclePosition.y
             );
 
-            Instantiate(enemies[randIndex], randomSpawnPosition, Quaternion.identity, parent).SetActive(false);
+            // Find a nearby position on the NavMesh.
+            if (!NavMesh.SamplePosition(
+                randomPosition,
+                out NavMeshHit hit,
+                navMeshSampleDistance,
+                NavMesh.AllAreas))
+            {
+                continue;
+            }
 
-            numEnemies--;
-            StartSpawnEnemies();
+            // Check whether the position overlaps an obstacle.
+            Vector3 checkPosition = hit.position +
+                Vector3.up * spawnCheckHeight;
+
+            if (Physics.CheckSphere(
+                checkPosition,
+                spawnCheckRadius,
+                obstacleLayers,
+                QueryTriggerInteraction.Ignore))
+            {
+                continue;
+            }
+
+            spawnPosition = hit.position;
+            return true;
         }
+
+        return false;
     }
 
     public void EnableEnemies()
