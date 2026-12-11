@@ -167,18 +167,24 @@ public class HostileAI : MonoBehaviour
 
     private void PerformAttack()
     {
-        anim.SetBool("isAttacking", true); // play attack animation when attacking
+        anim.SetBool("isAttacking", true);
 
         navAgent.SetDestination(transform.position);
 
         if (playerTransform != null)
         {
-            transform.LookAt(playerTransform);
+            Vector3 lookDirection = playerTransform.position - transform.position;
+            lookDirection.y = 0f;
+
+            if (lookDirection.sqrMagnitude > 0.001f)
+            {
+                transform.rotation = Quaternion.LookRotation(lookDirection);
+            }
         }
 
         if (!isOnAttackCooldown)
         {
-            anim.Play(AttackingHash, 0, 0f); // Restart the attack animation
+            anim.Play(AttackingHash, 0, 0f);
             FireProjectile();
             StartCoroutine(AttackCooldownRoutine());
         }
