@@ -40,6 +40,8 @@ public class RandomSpawner : MonoBehaviour
     public GameObject[] blockedGates;
     public GameObject campfire;
 
+    private bool spawningComplete = false;
+
     void Start()
     {
         if (instantiateOnStart) StartSpawnEnemies();
@@ -49,7 +51,16 @@ public class RandomSpawner : MonoBehaviour
     void Awake()
     {
         if (parent == null) parent = transform;
-        if (spawnEnemies == null) spawnEnemies = GetComponent<SphereCollider>();
+        if (spawnEnemies == null) {
+            spawnEnemies = GetComponent<SphereCollider>();
+            if (spawnEnemies == null) {
+                spawnEnemies = GetComponent<BoxCollider>();
+            } 
+
+            if (spawnEnemies == null) {
+                Debug.LogError("No suitable collider found for spawn trigger!");
+            }
+        }
     }
 
     void OnTriggerEnter(Collider other)
@@ -70,12 +81,17 @@ public class RandomSpawner : MonoBehaviour
 
     public void SpawnEnemies()
     {
-        if (numEnemies <= 0 || enemies.Length == 0) return;
+        if (numEnemies <= 0 || enemies.Length == 0)
+        {
+            spawningComplete = true;
+            return;
+        }
 
         if (!TryGetSpawnPosition(out Vector3 spawnPosition))
         {
             Debug.LogWarning("Could not find a valid enemy spawn position!");
             numEnemies = 0;
+            spawningComplete = true;
             return;
         }
 
@@ -88,23 +104,28 @@ public class RandomSpawner : MonoBehaviour
             parent
         );
 
-        StartCoroutine(SpawnDelay());
+        numEnemies--;
+
+        if (numEnemies > 0)
+            StartCoroutine(SpawnDelay());
+        else
+            spawningComplete = true;
     }
 
     IEnumerator SpawnDelay()
     {
         yield return new WaitForSeconds(spawnDelay);
-        numEnemies--;
         SpawnEnemies();
     }
 
     public void StartSpawnEnemies()
     {
+        Debug.Log(gameObject.name + " Starting to spawn enemies...");
         while (numEnemies > 0 && enemies.Length > 0)
         {
             if (!TryGetSpawnPosition(out Vector3 spawnPosition))
             {
-                Debug.LogWarning("Could not find a valid enemy spawn position!");
+                Debug.LogWarning(gameObject.name + " Could not find a valid enemy spawn position!");
                 numEnemies = 0;
                 break;
             }
@@ -117,9 +138,11 @@ public class RandomSpawner : MonoBehaviour
                 Quaternion.identity,
                 parent
             ).SetActive(false);
-
+            Debug.Log(gameObject.name + " Spawned enemy at " + spawnPosition);
             numEnemies--;
         }
+        spawningComplete = true;
+        Debug.Log(gameObject.name + " Finished spawning enemies.");
     }
 
     private bool TryGetSpawnPosition(out Vector3 spawnPosition)
@@ -169,6 +192,8 @@ public class RandomSpawner : MonoBehaviour
 
     public void EnableEnemies()
     {
+        Debug.Log("Activating " + parent.childCount + " enemies.");
+
         for (int i = 0; i < parent.childCount; i++)
         {
             parent.GetChild(i).gameObject.SetActive(true);
@@ -197,16 +222,26 @@ public class RandomSpawner : MonoBehaviour
 
     void Update()
     {
+        // Debug.Log(
+        //     gameObject.name +
+        //     " | Spawning Complete: " + spawningComplete +
+        //     " | Parent Children: " + parent.childCount +
+        //     " | Gates: " + (blockedGates != null ? blockedGates.Length : 0)
+        // );
+
+        if (!spawningComplete) return;
+
         int length = blockedGates != null ? blockedGates.Length : 0;
-        
-        if (parent.childCount <= length)
+
+        if (parent.childCount == length)
         {
+            Debug.Log("DESTROYING SPAWNER: " + gameObject.name);
+
             DisableGates();
-            if (needCampfire)
-            {
-                // Logic to enable campfire or related behavior
-                if (campfire != null) campfire.SetActive(true);
-            }
+
+            if (needCampfire && campfire != null)
+                campfire.SetActive(true);
+
             Destroy(gameObject);
         }
     }

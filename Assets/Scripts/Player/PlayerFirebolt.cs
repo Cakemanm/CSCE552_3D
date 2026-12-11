@@ -16,12 +16,14 @@ public class PlayerFirebolt : MonoBehaviour
 
     private PlayerStats stats;
     private PlayerAbilities abilities;
+    private PlayerAttack playerAttack;
     private float nextCastTime;
 
     void Awake()
     {
         stats = GetComponent<PlayerStats>();
         abilities = GetComponent<PlayerAbilities>();
+        playerAttack = GetComponent<PlayerAttack>();
     }
 
     public void OnCastSpell(InputValue value)
@@ -48,5 +50,6 @@ public class PlayerFirebolt : MonoBehaviour
         // Spawn facing the same way as the camera, so it flies where you're looking
         Projectile bolt = Instantiate(fireboltPrefab, castPoint.position, castPoint.rotation);
         bolt.Launch(damage, Team.Player);
+        playerAttack.PlayCastSound();
     }
 }

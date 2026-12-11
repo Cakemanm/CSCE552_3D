@@ -17,6 +17,11 @@ public class PlayerAttack : MonoBehaviour
     [Header("Animation")]
     [SerializeField] private Animator anim;   // the animator that controls the sword swing animation
 
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip[] castSounds;
+    [SerializeField] private AudioClip[] swingSounds;
+
     private PlayerStats stats;
     private float nextAttackTime;
     private bool lastSwingWasCrit;
@@ -42,17 +47,17 @@ public class PlayerAttack : MonoBehaviour
     {
         if (!enabled || !value.isPressed || IsAttacking) return;
 
+        StartCoroutine(ResetAttackAnimation());
         nextAttackTime = Time.time + cooldown;
         Invoke(nameof(Swing), windUp);
     }
 
     void Swing()
-    {
-        StartCoroutine(ResetAttackAnimation());
-        
+    {       
         Debug.Log("Swing");
         int damage = stats.RollDamage(out lastSwingWasCrit);   // one roll per swing
         swordHitbox.Open(damage, DamageType.Normal, activeTime);
+        PlaySwingSound();
     }
 
     void OnHitLanded(Hurtbox target, int damage)
@@ -69,5 +74,23 @@ public class PlayerAttack : MonoBehaviour
 
         anim.SetTrigger("Idle");
         anim.ResetTrigger("Attack");
+    }
+    
+    public void PlaySwingSound()
+    {
+        if (audioSource != null && swingSounds.Length > 0)
+        {
+            int randIndex = Random.Range(0, swingSounds.Length);
+            audioSource.PlayOneShot(swingSounds[randIndex]);
+        }
+    }
+
+    public void PlayCastSound()
+    {
+        if (audioSource != null && castSounds.Length > 0)
+        {
+            int randIndex = Random.Range(0, castSounds.Length);
+            audioSource.PlayOneShot(castSounds[randIndex]);
+        }
     }
 }
