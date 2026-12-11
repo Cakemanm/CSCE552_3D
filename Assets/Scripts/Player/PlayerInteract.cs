@@ -34,7 +34,7 @@ public class PlayerInteract : MonoBehaviour
         if (Physics.SphereCast(cameraTransform.position, 0.3f, cameraTransform.forward, out RaycastHit hit, range,
                        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
         {
-            Debug.Log("Looking at: " + hit.collider.name);
+            //Debug.Log("Looking at: " + hit.collider.name);
             return hit.collider.GetComponentInParent<IInteractable>();
         }
 

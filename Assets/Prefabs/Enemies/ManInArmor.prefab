@@ -498,7 +498,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e28c64065d252643b9ee6bf15096962, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 50
+  maxHealth: 100
   invincibilityAfterHit: 0.12
 --- !u!114 &7175016990465188610
 MonoBehaviour:
@@ -560,12 +560,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DropOnDeath
   drops:
-  - prefab: {fileID: 0}
-    chance: 0
-    count: 0
-  - prefab: {fileID: 0}
-    chance: 0
-    count: 0
+  - prefab: {fileID: 3544287956742478337, guid: 3f411d8a9db05e442ad44a22e10f5b0b, type: 3}
+    chance: 1
+    count: 1
   scatter: 0.75
 --- !u!82 &2790072509660886216
 AudioSource:

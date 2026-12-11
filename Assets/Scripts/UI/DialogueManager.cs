@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 using UnityEngine.InputSystem;
+using System;
+
 
 public class DialogueManager : MonoBehaviour
 {
@@ -10,6 +12,11 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private GameObject dialoguePanel;
     [SerializeField] private TextMeshProUGUI nameText;
     [SerializeField] private TextMeshProUGUI bodyText;
+
+    [Header("Automatic UI Search")]
+    [SerializeField] private string dialoguePanelName = "DialoguePanel";
+    [SerializeField] private string nameTextName = "NameText";
+    [SerializeField] private string bodyTextName = "BodyText";
 
     [Header("Dialogue Settings")]
     [SerializeField] private float typingSpeed = 0.03f;
@@ -22,15 +29,21 @@ public class DialogueManager : MonoBehaviour
     private bool isTyping;
     private bool dialogueIsActive;
     private string currentSentence;
+    private Action dialogueFinishedCallback;
+
 
     public bool IsDialogueActive => dialogueIsActive;
 
     private void Awake()
-    {
+    {   
+        FindMissingReferences();
+
         if (playerMenus == null)
         {
             playerMenus = FindFirstObjectByType<PlayerMenus>();
         }
+
+        ValidateReferences();
     }
 
     private void Start()
@@ -80,7 +93,11 @@ public class DialogueManager : MonoBehaviour
         Cursor.visible = true;
     }
 
-    public void StartDialogue(string speakerName, string[] lines)
+    public void StartDialogue(
+        string speakerName,
+        string[] lines,
+        Action onDialogueFinished = null
+    )
     {
         if (dialogueIsActive)
         {
@@ -135,10 +152,6 @@ public class DialogueManager : MonoBehaviour
             return;
         }
 
-        // Dialogue becomes a non-closable menu.
-        //
-        // freezeTime = true stops the game while dialogue is active.
-        // closable = false prevents Escape from closing it.
         bool opened = playerMenus.Open(
             dialoguePanel,
             freezeTime: true,
@@ -154,6 +167,9 @@ public class DialogueManager : MonoBehaviour
 
             return;
         }
+
+        // Store the method that should run when the dialogue ends.
+        dialogueFinishedCallback = onDialogueFinished;
 
         dialogueIsActive = true;
         nameText.text = speakerName;
@@ -229,8 +245,15 @@ public class DialogueManager : MonoBehaviour
 
         dialogueIsActive = false;
 
-        // PlayerMenus restores gameplay controls, cursor, and time.
+        // Close the dialogue first.
         playerMenus.Close(dialoguePanel);
+
+        // Save and clear the callback before invoking it.
+        // This prevents it from being accidentally called twice.
+        Action callback = dialogueFinishedCallback;
+        dialogueFinishedCallback = null;
+
+        callback?.Invoke();
     }
 
     private void OnDestroy()
@@ -242,4 +265,160 @@ public class DialogueManager : MonoBehaviour
             playerMenus.Close(dialoguePanel);
         }
     }
+
+        private void FindMissingReferences()
+    {
+        // Find the PlayerMenus component if it was not assigned.
+        if (playerMenus == null)
+        {
+            playerMenus = FindFirstObjectByType<PlayerMenus>();
+        }
+
+        // Find the dialogue panel if it was not assigned.
+        if (dialoguePanel == null)
+        {
+            dialoguePanel = FindGameObjectIncludingInactive(dialoguePanelName);
+        }
+
+        // Find the speaker-name text if it was not assigned.
+        if (nameText == null)
+        {
+            nameText = FindTextIncludingInactive(nameTextName);
+        }
+
+        // Find the dialogue-body text if it was not assigned.
+        if (bodyText == null)
+        {
+            bodyText = FindTextIncludingInactive(bodyTextName);
+        }
+
+        // If the name text was not found by name, use the first TMP text
+        // that is not the body text.
+        if (nameText == null)
+        {
+            TextMeshProUGUI[] allTextElements =
+                FindObjectsByType<TextMeshProUGUI>(
+                    FindObjectsInactive.Include,
+                    FindObjectsSortMode.None
+                );
+
+            foreach (TextMeshProUGUI textElement in allTextElements)
+            {
+                if (textElement != bodyText)
+                {
+                    nameText = textElement;
+                    break;
+                }
+            }
+        }
+
+        // If the body text was not found by name, use a remaining TMP text.
+        if (bodyText == null)
+        {
+            TextMeshProUGUI[] allTextElements =
+                FindObjectsByType<TextMeshProUGUI>(
+                    FindObjectsInactive.Include,
+                    FindObjectsSortMode.None
+                );
+
+            foreach (TextMeshProUGUI textElement in allTextElements)
+            {
+                if (textElement != nameText)
+                {
+                    bodyText = textElement;
+                    break;
+                }
+            }
+        }
+    }
+
+    private GameObject FindGameObjectIncludingInactive(string objectName)
+    {
+        if (string.IsNullOrWhiteSpace(objectName))
+        {
+            return null;
+        }
+
+        GameObject[] allObjects =
+            FindObjectsByType<GameObject>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None
+            );
+
+        foreach (GameObject foundObject in allObjects)
+        {
+            if (foundObject.name == objectName)
+            {
+                return foundObject;
+            }
+        }
+
+        return null;
+    }
+
+    private TextMeshProUGUI FindTextIncludingInactive(string objectName)
+    {
+        if (string.IsNullOrWhiteSpace(objectName))
+        {
+            return null;
+        }
+
+        TextMeshProUGUI[] allTextElements =
+            FindObjectsByType<TextMeshProUGUI>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None
+            );
+
+        foreach (TextMeshProUGUI textElement in allTextElements)
+        {
+            if (textElement.name == objectName)
+            {
+                return textElement;
+            }
+        }
+
+        return null;
+    }
+
+    private void ValidateReferences()
+    {
+        if (dialoguePanel == null)
+        {
+            Debug.LogError(
+                $"DialogueManager could not find a dialogue panel named " +
+                $"'{dialoguePanelName}'. Assign it in the Inspector or rename " +
+                $"the panel.",
+                this
+            );
+        }
+
+        if (nameText == null)
+        {
+            Debug.LogError(
+                $"DialogueManager could not find a TextMeshProUGUI object named " +
+                $"'{nameTextName}'. Assign it in the Inspector or rename " +
+                $"the object.",
+                this
+            );
+        }
+
+        if (bodyText == null)
+        {
+            Debug.LogError(
+                $"DialogueManager could not find a TextMeshProUGUI object named " +
+                $"'{bodyTextName}'. Assign it in the Inspector or rename " +
+                $"the object.",
+                this
+            );
+        }
+
+        if (playerMenus == null)
+        {
+            Debug.LogError(
+                "DialogueManager could not find a PlayerMenus component.",
+                this
+            );
+        }
+    }
 }
+
