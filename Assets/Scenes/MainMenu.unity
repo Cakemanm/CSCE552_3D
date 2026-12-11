@@ -3580,7 +3580,7 @@ MonoBehaviour:
   creditsButton: {fileID: 906369569}
   quitButton: {fileID: 121087628}
   creditsBackButton: {fileID: 55537331}
-  gameScene: Forest_Proto
+  gameScene: Dungeon
 --- !u!114 &2064146758
 MonoBehaviour:
   m_ObjectHideFlags: 0

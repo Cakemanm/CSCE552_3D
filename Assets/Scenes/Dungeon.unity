@@ -679,7 +679,7 @@ MonoBehaviour:
   id: 
   displayName: Dungeon
   prompt: Leave the Dungeon?
-  nextLevelSceneName: Forest_Proto
+  nextLevelSceneName: Forest
 --- !u!65 &49325234
 BoxCollider:
   m_ObjectHideFlags: 0
