@@ -20,6 +20,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Tower.unity
     guid: e3dbc24679dca4a40ae3771fc638a799
+  - enabled: 1
+    path: Assets/Scenes/IntroCutscene.unity
+    guid: 021d999d689ab6a4da07337c37a0b45d
+  - enabled: 1
+    path: Assets/Scenes/ExitScene.unity
+    guid: 8236cfb4aecb33749b12bf23ac5983f3
   - enabled: 0
     path: Assets/Scenes/game.unity
     guid: d6147e035df4ebd41a203d1ea1fba886
