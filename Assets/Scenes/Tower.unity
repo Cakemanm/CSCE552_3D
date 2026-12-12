@@ -1721,6 +1721,85 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 142262332}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &180554779 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 6f3222cbe38f26846ade4586759d7878, type: 3}
+  m_PrefabInstance: {fileID: 1279338575}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &180554780
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 180554779}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4353b170488dfb4abe4dcc235daeff9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpawnOnInteract
+  dialogueManager: {fileID: 180554787}
+  npcName: Evil Guide
+  dialogueLines:
+  - You will never leave this tower!
+  selectedPrefab: {fileID: 372664797458958073, guid: 88450029bfb1d9442b8b479e43d3bc9c, type: 3}
+  parent: {fileID: 180554783}
+  numEnemies: 1
+  spawnPoint: {fileID: 2081152706}
+  interactionPrompt: Talk
+  disappearDelay: 0
+  spawnDelay: 0.5
+  spawnAllAtOnce: 1
+  needCampfire: 0
+  blockedGates: []
+  campfire: {fileID: 0}
+--- !u!4 &180554783 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 6f3222cbe38f26846ade4586759d7878, type: 3}
+  m_PrefabInstance: {fileID: 1279338575}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &180554784
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 180554779}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.0271046, y: 5.5999146, z: 3.8875065}
+  m_Center: {x: -1.5747633, y: 1.986373, z: 2.348904}
+--- !u!114 &180554787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 180554779}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95dd0ce2a67efb44aacbf8e390a9f0a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueManager
+  dialoguePanel: {fileID: 0}
+  nameText: {fileID: 0}
+  bodyText: {fileID: 0}
+  dialoguePanelName: DialoguePanel
+  nameTextName: NameText
+  bodyTextName: BodyText
+  typingSpeed: 0.03
+  sceneToLoad: 
+  playerMenus: {fileID: 0}
 --- !u!1 &192235903
 GameObject:
   m_ObjectHideFlags: 0
@@ -10857,8 +10936,20 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 6f3222cbe38f26846ade4586759d7878, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2081152706}
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 6f3222cbe38f26846ade4586759d7878, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 180554780}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 6f3222cbe38f26846ade4586759d7878, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 180554784}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 6f3222cbe38f26846ade4586759d7878, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 180554787}
   m_SourcePrefab: {fileID: 100100000, guid: 6f3222cbe38f26846ade4586759d7878, type: 3}
 --- !u!1 &1280854291
 GameObject:
@@ -17411,6 +17502,7 @@ MonoBehaviour:
   nameTextName: NameText
   bodyTextName: BodyText
   typingSpeed: 0.03
+  sceneToLoad: 
   playerMenus: {fileID: 0}
 --- !u!65 &1960465354
 BoxCollider:
@@ -19112,6 +19204,37 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 83b651e041d4d5c45b7e97ad0ec9e8d2, type: 3}
+--- !u!1 &2081152705
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2081152706}
+  m_Layer: 0
+  m_Name: SpawnPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2081152706
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2081152705}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 15.56, y: 8.03, z: -1.08}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 180554783}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2093852530
 PrefabInstance:
   m_ObjectHideFlags: 0

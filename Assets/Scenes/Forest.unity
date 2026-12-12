@@ -23535,7 +23535,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 18
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!64 &1606860576
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -24025,6 +24025,7 @@ MonoBehaviour:
   nameTextName: NameText
   bodyTextName: BodyText
   typingSpeed: 0.03
+  sceneToLoad: 
   playerMenus: {fileID: 1613693701}
 --- !u!1 &1630709028 stripped
 GameObject:
@@ -26557,7 +26558,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: 7137361a2aacbea49a3212587c2874e8, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: 6f205dc3d53339e4d8c690a6de01f207, type: 2}
   m_BuildHeightMesh: 0
 --- !u!1001 &1929831120
 PrefabInstance:
