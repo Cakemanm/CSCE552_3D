@@ -31,4 +31,8 @@ public class PlayerWallet : MonoBehaviour
         coins = amount;
         CoinsChanged?.Invoke(coins);
     }
+
+    public int getCoins() {
+        return coins;
+    }
 }
