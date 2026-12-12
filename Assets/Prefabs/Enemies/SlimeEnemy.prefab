@@ -263,10 +263,10 @@ MonoBehaviour:
   drops:
   - prefab: {fileID: 5294850135022250550, guid: 569cca6f18865a042ae5f29f62a31a90, type: 3}
     chance: 0.5
-    count: 2
+    count: 1
   - prefab: {fileID: 2951111025554427894, guid: db9ace92392ad4e479e70434971a92de, type: 3}
     chance: 1
-    count: 3
+    count: 1
   scatter: 0.75
 --- !u!114 &4828174245742295841
 MonoBehaviour:
