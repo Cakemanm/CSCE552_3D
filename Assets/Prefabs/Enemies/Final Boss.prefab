@@ -152,11 +152,11 @@ MonoBehaviour:
     m_Bits: 64
   patrolRadius: 10
   attackCooldown: 0.5
-  forwardShotForce: 20
-  verticalShotForce: 10
-  visionRange: 20
-  engagementRange: 10
-  isGrounded: 0
+  forwardShotForce: 50
+  verticalShotForce: 50
+  visionRange: 500
+  engagementRange: 500
+  isGrounded: 1
   isAirborne: 0
   groundCheckDistance: 2
   minAirborneTime: 0.2

@@ -360,7 +360,7 @@ MonoBehaviour:
     m_Bits: 64
   patrolRadius: 10
   attackCooldown: 2
-  forwardShotForce: 15
+  forwardShotForce: 25
   verticalShotForce: 2.5
   visionRange: 20
   engagementRange: 10
