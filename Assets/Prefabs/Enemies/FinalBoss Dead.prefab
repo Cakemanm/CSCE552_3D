@@ -116,7 +116,7 @@ MonoBehaviour:
   nameTextName: NameText
   bodyTextName: BodyText
   typingSpeed: 0.03
-  sceneToLoad: MainMenu
+  sceneToLoad: ExitScene
   playerMenus: {fileID: 0}
 --- !u!114 &7465114281520080586
 MonoBehaviour:
@@ -131,7 +131,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogueLines
   dialogueManager: {fileID: 5705865828165723263}
-  npcName: Villager
+  npcName: Evil Guide
   dialogueLines:
   - "The\u2026 The Tower\u2026"
   - "So\u2026 so close\u2026"
