@@ -24017,6 +24017,7 @@ MonoBehaviour:
   nameTextName: NameText
   bodyTextName: BodyText
   typingSpeed: 0.03
+  sceneToLoad: 
   playerMenus: {fileID: 1613693701}
 --- !u!1 &1630709028 stripped
 GameObject:

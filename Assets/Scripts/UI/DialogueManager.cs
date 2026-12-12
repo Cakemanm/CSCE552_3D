@@ -1,10 +1,10 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
 using TMPro;
+using UnityEngine;
 using UnityEngine.InputSystem;
-using System;
-
+using UnityEngine.SceneManagement;
 
 public class DialogueManager : MonoBehaviour
 {
@@ -21,6 +21,9 @@ public class DialogueManager : MonoBehaviour
     [Header("Dialogue Settings")]
     [SerializeField] private float typingSpeed = 0.03f;
 
+    [Header("Scene Transition")]
+    [SerializeField] private string sceneToLoad;
+
     [Header("Player Menu Controller")]
     [SerializeField] private PlayerMenus playerMenus;
 
@@ -31,11 +34,10 @@ public class DialogueManager : MonoBehaviour
     private string currentSentence;
     private Action dialogueFinishedCallback;
 
-
     public bool IsDialogueActive => dialogueIsActive;
 
     private void Awake()
-    {   
+    {
         FindMissingReferences();
 
         if (playerMenus == null)
@@ -88,7 +90,7 @@ public class DialogueManager : MonoBehaviour
             return;
         }
 
-        // Extra protection in case another script tries to lock the cursor.
+        // Keep the cursor available while dialogue is active.
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
@@ -128,7 +130,11 @@ public class DialogueManager : MonoBehaviour
 
         if (lines == null || lines.Length == 0)
         {
-            Debug.LogWarning("This dialogue has no lines.", this);
+            Debug.LogWarning(
+                "This dialogue has no lines.",
+                this
+            );
+
             return;
         }
 
@@ -220,8 +226,7 @@ public class DialogueManager : MonoBehaviour
         {
             bodyText.text += letter;
 
-            // Use realtime waiting because the game is paused with
-            // Time.timeScale = 0.
+            // Wait in real time because dialogue freezes the game.
             if (typingSpeed > 0f)
             {
                 yield return new WaitForSecondsRealtime(typingSpeed);
@@ -245,54 +250,83 @@ public class DialogueManager : MonoBehaviour
 
         dialogueIsActive = false;
 
-        // Close the dialogue first.
-        playerMenus.Close(dialoguePanel);
+        // Close the dialogue before loading the next scene.
+        if (playerMenus != null && dialoguePanel != null)
+        {
+            playerMenus.Close(dialoguePanel);
+        }
 
-        // Save and clear the callback before invoking it.
-        // This prevents it from being accidentally called twice.
+        // Store and clear the callback before invoking it.
+        // This prevents it from being called twice.
         Action callback = dialogueFinishedCallback;
         dialogueFinishedCallback = null;
 
         callback?.Invoke();
     }
 
+    public void LoadSceneAfterDialogue()
+    {
+        if (string.IsNullOrWhiteSpace(sceneToLoad))
+        {
+            Debug.Log(
+                "No scene name has been assigned in the Scene To Load field.",
+                this
+            );
+
+            return;
+        }
+
+        // Make sure the destination scene is included in the build settings.
+        if (!Application.CanStreamedLevelBeLoaded(sceneToLoad))
+        {
+            Debug.LogError(
+                $"The scene '{sceneToLoad}' could not be loaded. " +
+                "Make sure it has been added to the Build Settings.",
+                this
+            );
+
+            return;
+        }
+
+        SceneManager.LoadScene(sceneToLoad);
+    }
+
     private void OnDestroy()
     {
         if (dialogueIsActive &&
             playerMenus != null &&
+            dialoguePanel != null &&
             playerMenus.IsOpen(dialoguePanel))
         {
             playerMenus.Close(dialoguePanel);
         }
     }
 
-        private void FindMissingReferences()
+    private void FindMissingReferences()
     {
-        // Find the PlayerMenus component if it was not assigned.
         if (playerMenus == null)
         {
             playerMenus = FindFirstObjectByType<PlayerMenus>();
         }
 
-        // Find the dialogue panel if it was not assigned.
         if (dialoguePanel == null)
         {
-            dialoguePanel = FindGameObjectIncludingInactive(dialoguePanelName);
+            dialoguePanel = FindGameObjectIncludingInactive(
+                dialoguePanelName
+            );
         }
 
-        // Find the speaker-name text if it was not assigned.
         if (nameText == null)
         {
             nameText = FindTextIncludingInactive(nameTextName);
         }
 
-        // Find the dialogue-body text if it was not assigned.
         if (bodyText == null)
         {
             bodyText = FindTextIncludingInactive(bodyTextName);
         }
 
-        // If the name text was not found by name, use the first TMP text
+        // If NameText was not found, use the first TMP text
         // that is not the body text.
         if (nameText == null)
         {
@@ -312,7 +346,7 @@ public class DialogueManager : MonoBehaviour
             }
         }
 
-        // If the body text was not found by name, use a remaining TMP text.
+        // If BodyText was not found, use another available TMP text.
         if (bodyText == null)
         {
             TextMeshProUGUI[] allTextElements =
@@ -387,7 +421,7 @@ public class DialogueManager : MonoBehaviour
             Debug.LogError(
                 $"DialogueManager could not find a dialogue panel named " +
                 $"'{dialoguePanelName}'. Assign it in the Inspector or rename " +
-                $"the panel.",
+                "the panel.",
                 this
             );
         }
@@ -397,7 +431,7 @@ public class DialogueManager : MonoBehaviour
             Debug.LogError(
                 $"DialogueManager could not find a TextMeshProUGUI object named " +
                 $"'{nameTextName}'. Assign it in the Inspector or rename " +
-                $"the object.",
+                "the object.",
                 this
             );
         }
@@ -407,7 +441,7 @@ public class DialogueManager : MonoBehaviour
             Debug.LogError(
                 $"DialogueManager could not find a TextMeshProUGUI object named " +
                 $"'{bodyTextName}'. Assign it in the Inspector or rename " +
-                $"the object.",
+                "the object.",
                 this
             );
         }
@@ -421,4 +455,3 @@ public class DialogueManager : MonoBehaviour
         }
     }
 }
-
