@@ -17581,6 +17581,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 185823439126940292, guid: 607d843d2ae21ae4d95f27be09c7510f, type: 3}
+      propertyPath: m_Volume
+      value: 0.35
+      objectReference: {fileID: 0}
+    - target: {fileID: 185823439126940292, guid: 607d843d2ae21ae4d95f27be09c7510f, type: 3}
+      propertyPath: m_Resource
+      value: 
+      objectReference: {fileID: 8300000, guid: e9476986e0e57da48a7f3576ab885ee6, type: 3}
     - target: {fileID: 247803534168211815, guid: 607d843d2ae21ae4d95f27be09c7510f, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0

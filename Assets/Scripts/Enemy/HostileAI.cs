@@ -105,13 +105,17 @@ public class HostileAI : MonoBehaviour
 
     private void FireProjectile()
     {
-        // anim.SetBool("isAttacking", true); // play attack animation if attacking player
+        if (projectilePrefab == null || firePoint == null || playerTransform == null) return;
 
-        if (projectilePrefab == null || firePoint == null) return;
+        Rigidbody projectileRb = Instantiate(
+            projectilePrefab,
+            firePoint.position,
+            Quaternion.identity
+        ).GetComponent<Rigidbody>();
 
-        Rigidbody projectileRb = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity).GetComponent<Rigidbody>();
-        projectileRb.AddForce(transform.forward * forwardShotForce, ForceMode.Impulse);
-        projectileRb.AddForce(transform.up * verticalShotForce, ForceMode.Impulse);
+        Vector3 direction = (playerTransform.position - firePoint.position).normalized;
+
+        projectileRb.AddForce(direction * forwardShotForce, ForceMode.Impulse);
 
         Destroy(projectileRb.gameObject, 3f);
     }

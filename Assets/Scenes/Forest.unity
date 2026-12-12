@@ -14488,6 +14488,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 185823439126940292, guid: 607d843d2ae21ae4d95f27be09c7510f, type: 3}
+      propertyPath: m_Volume
+      value: 0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 185823439126940292, guid: 607d843d2ae21ae4d95f27be09c7510f, type: 3}
+      propertyPath: m_Resource
+      value: 
+      objectReference: {fileID: 8300000, guid: 3bf1bf29b3624b04db9af55902f6e9ab, type: 3}
     - target: {fileID: 247803534168211815, guid: 607d843d2ae21ae4d95f27be09c7510f, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -15270,7 +15278,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7420787233402244258, guid: 607d843d2ae21ae4d95f27be09c7510f, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 7420787233402244258, guid: 607d843d2ae21ae4d95f27be09c7510f, type: 3}
       propertyPath: m_LocalPosition.y
@@ -15278,7 +15286,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7420787233402244258, guid: 607d843d2ae21ae4d95f27be09c7510f, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -316.6
+      value: -1022
       objectReference: {fileID: 0}
     - target: {fileID: 7420787233402244258, guid: 607d843d2ae21ae4d95f27be09c7510f, type: 3}
       propertyPath: m_LocalRotation.w
